@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Из чего состоит твой декабрь? — игра-конструктор</title>
+<meta name="claude:search" content="Интерактивная игра-конструктор в мобильном формате: нужно отметить подходящие жизненные состояния, пока на нарисованном аватаре девушки появляются стикеры. В конце показывается карточка профиля на январь с приглашением на практикум. Нежные цвета: молочный, розовый, лимонный, сиреневый. Другие названия: тест-аватар, тест-конструктор.">
+<meta name="theme-color" content="#FFF7EC">
+<meta property="og:title" content="Из чего состоит твой декабрь?">
+<meta property="og:description" content="Собери своего аватара за 1 минуту и узнай свой профиль на январь.">
+<style>
+:root{
+  --milk:#FFF7EC; --pink:#E22E7C; --pink-mid:#FF9CC4; --pink-soft:#FFD6E6;
+  --lemon:#FFE766; --lemon-soft:#FFF4B8; --lilac:#CDBBFF; --lilac-soft:#EBE3FF;
+  --ink:#3A2A4A; --ink-soft:#6E5C80;
+  --shadow:0 10px 30px rgba(120,60,140,.14);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--milk);color:var(--ink);
+  font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.45;-webkit-tap-highlight-color:transparent}
+.bg{position:fixed;inset:0;z-index:-1;
+  background:
+   radial-gradient(520px 420px at 8% 6%,var(--pink-soft),transparent 70%),
+   radial-gradient(560px 460px at 98% 18%,var(--lilac-soft),transparent 70%),
+   radial-gradient(560px 520px at 50% 108%,var(--lemon-soft),transparent 70%),
+   var(--milk)}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3,p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+
+<main id="app">
+
+<!-- ============ ЭКРАН 1: ПРИВЕТСТВИЕ ============ -->
+<style>
+.screen{display:none;width:100%;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
+.screen.active{display:block;animation:enter .45s ease both}
+@keyframes enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#s1{max-width:480px;text-align:center;min-height:100vh;min-height:100dvh;display:none;flex-direction:column;justify-content:center;gap:18px}
+#s1.active{display:flex}
+.pill{align-self:center;display:inline-flex;gap:8px;align-items:center;background:#fff;border:2px solid var(--lilac-soft);
+  border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--ink-soft)}
+#s1 h1{font-size:clamp(30px,8.4vw,40px);line-height:1.1;font-weight:850;letter-spacing:-.01em}
+#s1 h1 mark{background:linear-gradient(transparent 58%,var(--lemon) 58%);color:inherit;padding:0 4px;border-radius:4px}
+#s1 .sub{font-size:16.5px;color:var(--ink-soft);max-width:400px;margin:0 auto}
+.btn{border:0;border-radius:999px;padding:16px 28px;font-weight:800;font-size:17px;color:#fff;
+  background:linear-gradient(135deg,#FF5C9E,var(--pink));box-shadow:0 10px 24px rgba(226,46,124,.32);
+  transition:transform .15s,box-shadow .15s,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn:hover{box-shadow:0 12px 28px rgba(226,46,124,.4)}
+.btn.lilac{background:linear-gradient(135deg,#9E86F5,#7C5CE0);box-shadow:0 10px 24px rgba(124,92,224,.3)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:none;border:2px solid var(--lilac)}
+.btn[aria-disabled="true"]{opacity:.45;box-shadow:none;cursor:not-allowed}
+.btn.wide{width:100%;padding-inline:14px;font-size:clamp(15px,4.3vw,17px)}
+.hero{display:flex;justify-content:center;margin:4px 0}
+.credit{font-size:12.5px;color:var(--ink-soft);opacity:.85}
+</style>
+<section id="s1" class="screen active">
+  <span class="pill">🌸 21 день · женский онлайн-практикум «Путь к себе»</span>
+  <h1>Из чего состоит твой <mark>декабрь</mark>?</h1>
+  <p class="sub">Собери своего аватара за 1 минуту: отметь всё, что про тебя сейчас — и классное, и то, что немного выматывает.</p>
+  <div class="hero"><div class="avatar-wrap" id="hero-avatar"></div></div>
+  <button class="btn wide" id="start">Поехали собирать ✨</button>
+  <p class="credit">Игра от психолога и сексолога · займёт около минуты</p>
+</section>
+
+<!-- ============ ЭКРАН 2: КОНСТРУКТОР ============ -->
+<style>
+#s2{max-width:1020px}
+.play{display:grid;grid-template-columns:1fr;gap:6px}
+.stage{position:sticky;top:0;z-index:5;padding:max(6px,env(safe-area-inset-top)) 0 10px;
+  background:var(--milk);border-radius:0 0 28px 28px;box-shadow:0 14px 16px -14px rgba(120,60,140,.28)}
+.stage .avatar-wrap{height:clamp(170px,27vh,240px);overflow:hidden}
+.topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+.back{background:none;border:0;padding:6px 4px;font-weight:700;color:var(--ink-soft);font-size:14px}
+.count-chip{background:var(--lemon);border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px}
+#s2 h2{font-size:clamp(17px,4.6vw,21px);line-height:1.3;font-weight:800;margin:6px 0 12px}
+.tags{display:grid;grid-template-columns:1fr;gap:10px}
+.tag{display:flex;gap:12px;align-items:flex-start;text-align:left;background:#fff;
+  border:2px solid var(--lilac-soft);border-radius:18px;padding:12px 14px;font-weight:600;font-size:15px;line-height:1.38;
+  transition:transform .15s,background .2s,border-color .2s,box-shadow .2s;position:relative}
+.tag:active{transform:scale(.98)}
+.tag .ic{font-size:22px;line-height:1.1;flex:none;filter:grayscale(.7);opacity:.7;transition:.2s}
+.tag[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 6px 16px rgba(80,40,100,.16);font-weight:700}
+.tag[aria-pressed="true"] .ic{filter:none;opacity:1;transform:scale(1.12)}
+.tag[aria-pressed="true"]::after{content:"✓";position:absolute;right:10px;top:8px;font-weight:900;font-size:13px}
+.tag.c0[aria-pressed="true"]{background:var(--pink-mid)}
+.tag.c1[aria-pressed="true"]{background:var(--lemon)}
+.tag.c2[aria-pressed="true"]{background:var(--lilac)}
+.tag{padding-right:30px}
+.cta{position:sticky;bottom:0;z-index:5;margin-top:14px;padding:12px 0 calc(8px + env(safe-area-inset-bottom));
+  background:linear-gradient(rgba(255,247,236,0),var(--milk) 28%);text-align:center}
+.cta .hint{font-size:13px;color:var(--ink-soft);margin-bottom:8px;min-height:18px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (min-width:900px){
+  .screen{padding-top:32px}
+  .play{grid-template-columns:380px 1fr;gap:36px;align-items:start}
+  .stage{top:24px;background:#ffffffaa;border:2px solid #fff;border-radius:32px;padding:18px 10px;box-shadow:var(--shadow);backdrop-filter:blur(6px)}
+  .stage .avatar-wrap{height:min(62vh,470px)}
+  .tags{grid-template-columns:1fr 1fr}
+  .cta{position:static;background:none;padding-top:0}
+  #s2 h2{margin-top:0}
+}
+</style>
+<section id="s2" class="screen">
+  <div class="play">
+    <div class="stage">
+      <div class="avatar-wrap" id="play-avatar"></div>
+    </div>
+    <div>
+      <div class="topline">
+        <button class="back" id="back1">← назад</button>
+        <span class="count-chip" id="count">выбрано: 0</span>
+      </div>
+      <h2>Потыкай на всё, что откликается в последние недели (можно выбрать сколько угодно, даже если пункты кажутся противоположными):</h2>
+      <div class="tags" id="tags"></div>
+      <div class="cta">
+        <div class="hint" id="hint">Выбери хотя бы 3 пункта</div>
+        <button class="btn wide" id="to-result" aria-disabled="true">Узнать свой профиль на январь 👉</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ЭКРАН 3: РЕЗУЛЬТАТ ============ -->
+<style>
+#s3{max-width:980px}
+.res{display:grid;grid-template-columns:1fr;gap:20px}
+.shot{position:relative;overflow:hidden;border-radius:32px;padding:22px 20px 20px;text-align:center;
+  background:linear-gradient(160deg,#FFF 0%,var(--pink-soft) 55%,var(--lilac-soft) 100%);
+  border:3px solid #fff;box-shadow:var(--shadow);transition:background .6s}
+.shot.jan{background:linear-gradient(160deg,#FFFBE0 0%,var(--lemon) 45%,var(--pink-soft) 100%)}
+.shot .eyebrow{font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.shot .badge{display:inline-block;margin-top:6px;background:var(--ink);color:#fff;border-radius:999px;padding:6px 16px;font-weight:800;font-size:15px}
+.shot .avatar-wrap{height:clamp(240px,38vh,330px);margin:10px 0 6px}
+.shot h3{font-size:clamp(20px,5.4vw,25px);line-height:1.2;font-weight:850;margin:4px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips span{background:#fff;border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:700;box-shadow:0 2px 8px rgba(80,40,100,.08)}
+.shot .jan-note{min-height:20px;font-size:14px;font-weight:700;color:var(--ink);margin-top:12px}
+.shot .mark{margin-top:10px;font-size:12px;color:var(--ink-soft);font-weight:700}
+.second{margin-top:10px;font-size:13.5px;color:var(--ink-soft);font-weight:700}
+.panel{display:flex;flex-direction:column;gap:16px}
+.card{background:#fff;border-radius:26px;padding:20px;box-shadow:var(--shadow);border:2px solid #fff}
+.card p{font-size:16px}
+.card .step{margin-top:12px;background:var(--lemon-soft);border-radius:16px;padding:12px 14px;font-size:15px}
+.invite{background:linear-gradient(150deg,var(--lilac) 0%,var(--pink-mid) 100%);color:var(--ink);border-radius:26px;padding:22px 20px;box-shadow:var(--shadow)}
+.invite h4{margin:0 0 8px;font-size:19px;font-weight:850}
+.invite p{font-size:16px;line-height:1.5}
+.invite b{background:rgba(255,255,255,.55);border-radius:6px;padding:0 4px}
+.contacts{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.invite .btn{display:block;text-align:center;text-decoration:none;background:var(--ink);box-shadow:none}
+.tips{display:flex;gap:10px;flex-direction:column}
+.small{font-size:12.5px;color:var(--ink-soft);text-align:center;padding:0 8px}
+.again{background:none;border:0;font-weight:800;color:var(--ink-soft);padding:8px;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+@media (min-width:900px){
+  .res{grid-template-columns:400px 1fr;gap:36px;align-items:start}
+  .shot{position:sticky;top:24px}
+  .shot .avatar-wrap{height:min(38vh,310px)}
+}
+.confetti{position:fixed;top:-20px;z-index:50;pointer-events:none;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
+</style>
+<section id="s3" class="screen">
+  <div class="res">
+    <div>
+      <div class="shot" id="shot">
+        <div class="eyebrow">Твой профиль на январь</div>
+        <span class="badge" id="r-badge"></span>
+        <div class="avatar-wrap" id="res-avatar"></div>
+        <h3 id="r-head"></h3>
+        <div class="chips" id="r-chips"></div>
+        <div class="jan-note" id="jan-note"></div>
+        <div class="second" id="r-second"></div>
+        <div class="mark">«Путь к себе» · 21 день · старт после 10 января</div>
+      </div>
+      <p class="small" style="margin-top:10px">📸 Карточка сделана под скриншот — сохрани и поделись с подругой</p>
+    </div>
+    <div class="panel">
+      <button class="btn lilac wide" id="jan-btn">Перевести аватара в январский ресурс ✨</button>
+      <div class="card">
+        <p id="r-text"></p>
+        <div class="step" id="r-step"></div>
+      </div>
+      <div class="invite">
+        <h4>Приглашение 💌</h4>
+        <p>Хочешь начать январь <b>в тёплой компании</b>, с поддержкой и без гонки? Приходи на закрытый тестовый поток практикума «Путь к себе» (<b>старт после 10 января</b>, <b>21 день</b>, вход по свободному донату <b>от 37 BYN / 1000 RUB</b>).</p>
+        <div class="contacts" id="contacts"></div>
+      </div>
+      <button class="again" id="again">↺ Собрать аватара заново</button>
+      <p class="small">Игровой формат для самопознания. Не является психологической диагностикой и не заменяет консультацию специалиста.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<style>
+.avatar-wrap{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.avatar-wrap svg{height:100%;width:auto;max-width:100%;overflow:visible;animation:floaty 5s ease-in-out infinite}
+@keyframes floaty{50%{transform:translateY(-6px)}}
+#hero-avatar{height:clamp(260px,42vh,360px)}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
+.meter{display:flex;flex-direction:column;align-items:center;gap:6px;height:88%;flex:none;width:58px}
+.meter .lab{font-size:11px;font-weight:800;line-height:1.1;text-align:center;color:var(--ink-soft)}
+.meter .track{flex:1;width:18px;background:#fff;border-radius:999px;border:2px solid var(--ink);position:relative;overflow:hidden;min-height:60px}
+.meter .fill{position:absolute;left:0;right:0;bottom:0;height:50%;border-radius:999px;
+  background:linear-gradient(0deg,var(--pink-mid),var(--lemon));transition:height .7s cubic-bezier(.3,1.2,.5,1)}
+.meter .val{font-size:13px;font-weight:900}
+.avatar-svg-halo{transition:opacity .6s}
+</style>
+
+<script>
+/* ============================================================
+   НАСТРОЙКИ — можно править прямо здесь
+   ============================================================ */
+const CONFIG = {
+  // Кнопки записи в блоке-приглашении. Можно добавлять и убирать строки.
+  contacts: [
+    {text: "Забрать место (написать Даше)", url: "https://t.me/d_mthrld"},
+    {text: "Забрать место (написать Еве)",  url: "https://t.me/evasexology"}
+  ]
+};
+
+/* ============================================================
+   ДАННЫЕ
+   e — влияние на «Баланс энергии» (+ресурс / −усталость)
+   i — иконка на кнопке; s — стикер на аватаре [декабрь, январь]
+   ============================================================ */
+const CATS = [
+  {name:"Творец", emoji:"🎨", short:"вдохновение и самовыражение",
+   head:"Яркая и живая — и просто устала от «дня сурка»",
+   chips:["✨ свежие впечатления","🎨 творчество без публики","🌿 пауза и выдох"],
+   text:"Ты умеешь вдохновлять, делиться идеями и проявляться — это твоя суперсила. Но к концу года батарейка села, и даже любимое радует не так, как раньше. Это не «ты стала хуже», а сигнал: пора сменить картинку и напитать себя новым. Внешне может быть «всё супер», а внутри — желание просто выдохнуть. И это нормально.",
+   step:"Первый шаг на сегодня: 15 минут сделай что-то для себя без публики — набросок, плейлист или прогулка новым маршрутом."},
+  {name:"Правитель", emoji:"👑", short:"опора, цели и результат",
+   head:"Держишь всё в руках — и заслуживаешь расслабить плечи",
+   chips:["💆‍♀️ тепло для тела","🛋️ отдых без вины","⚡ быстрое восстановление"],
+   text:"Ты умеешь добиваться целей и брать на себя ответственность. Цена такого режима — фоновое напряжение в теле и трудности с отдыхом без чувства вины. Контроль — тоже форма заботы, но телу в январе нужен другой режим: тепло, расслабление и умение быстро восстанавливаться.",
+   step:"Первый шаг на сегодня: на 3 минуты замедли дыхание и осознанно разожми плечи и челюсть — прямо перед следующим пунктом списка дел."},
+  {name:"Эстет", emoji:"💗", short:"красота, чувственность, телесность",
+   head:"Ценишь красоту — и хочешь больше чувственности",
+   chips:["🕯️ свидания с собой","💗 «я вкусная»","🌹 телесность и лёгкость"],
+   text:"Ты тонко чувствуешь красоту, любишь наряжаться и создавать вокруг себя атмосферу. В суете время «чисто для себя» уходит первым, а ведь именно там живёт ощущение «я вкусная», флирт, лёгкость и смелость раскрываться. Это не про «надо соответствовать», а про живой контакт с собой — в твоём темпе.",
+   step:"Первый шаг на сегодня: выбери одну приятную вещь для тела (аромат, крем, музыку) и проведи с ней 10 минут без телефона."},
+  {name:"Мудрец", emoji:"🦉", short:"глубина, ум и самопознание",
+   head:"Глубокая и умная — осталось включить ещё и «чувствовать»",
+   chips:["💗 из головы — в ощущения","💪 свои суперсилы","🚀 шаг без идеального плана"],
+   text:"Ты хорошо знаешь себя и любишь разбираться, что у тебя внутри. Иногда голова работает на повышенных оборотах: анализ, внутренний критик, зависание перед новым шагом. Сил у тебя уже достаточно — не хватает мягкого разрешения действовать без идеального плана и видеть свои сильные стороны так же ясно, как «недочёты».",
+   step:"Первый шаг на сегодня: запиши три вещи, которые у тебя получились за последний месяц — без «но» и «могла бы лучше»."},
+  {name:"Искатель", emoji:"🧭", short:"новые цели и свои желания",
+   head:"Готова обновить курс и услышать свои настоящие «хочу»",
+   chips:["🦋 свои желания","🌙 один тёплый ритуал","👯 круг девчонок"],
+   text:"У тебя вроде всё неплохо, но внутри звучит вопрос: «а чего я на самом деле хочу в новом году?». Это здоровый запрос — отделить свои желания от навязанных и выбрать ритуал, который будет тёплым и твоим. А ещё ты чувствуешь: в компании единомышленниц идти веселее.",
+   step:"Первый шаг на сегодня: пять раз допиши фразу «В новом году я хочу…» — не раздумывая, как «правильно»."},
+  {name:"Заботливый", emoji:"☕", short:"тепло, уют и поддержка",
+   head:"Опора для всех — пора стать опорой и для себя",
+   chips:["☕ быть той, о ком заботятся","🌸 мягкое «нет»","🌷 старт без гонки"],
+   text:"Ты классно умеешь поддерживать близких и создавать уют вокруг. В январе самое время сыграть другую роль: побыть той, о ком заботятся, и научиться мягко говорить «нет» лишнему, чтобы оставалось время на свои «хочу». Бережный старт года без гонки и надрыва — это не слабость, а ресурс.",
+   step:"Первый шаг на сегодня: скажи одно мягкое «нет» лишнему делу — и подари освободившееся время себе."}
+];
+
+const TAGS = [
+ {t:"Я люблю быть на виду и делиться идеями, но сейчас напала лёгкая апатия",c:0,e:-1,i:"🎤",s:["☁️","☀️"]},
+ {t:"Год был классный и активный, но к декабрю батарейка села на 20%",c:0,e:-2,i:"🔋",s:"battery"},
+ {t:"Обожаю творчество, психологию и новые мысли, но хочется свежего вдохновения",c:0,e:0,i:"⭐",s:["⭐","🌟"]},
+ {t:"Внешне у меня всё супер, а внутри хочется просто выдохнуть и сменить картинку",c:0,e:-1,i:"🌬️",s:["🌬️","🌿"]},
+
+ {t:"Я умею добиваться целей, но иногда слишком всё контролирую",c:1,e:-1,i:"👑",s:["👑","👑"]},
+ {t:"Просыпаюсь с мыслью о списке дел, а тело просит тепла и расслабления",c:1,e:-1,i:"📝",s:["📝","🛁"]},
+ {t:"Люблю результат, но отдыхать без чувства вины получается не всегда",c:1,e:-1,i:"🏆",s:["🏆","🛋️"]},
+ {t:"Хочу в январе размять плечи, скинуть фоновый стресс и научиться быстро восстанавливаться",c:1,e:0,i:"💆‍♀️",s:["💆‍♀️","💫"]},
+
+ {t:"Люблю эстетику и наряжаться, но в суете забываю про время чисто для себя",c:2,e:0,i:"👗",s:["👗","💅"]},
+ {t:"Хочется больше флирта, лёгкости, телесности и ощущения «я вкусная»",c:2,e:1,i:"🍓",s:["🍓","💗"]},
+ {t:"В целом я нравлюсь себе, но хочется ещё смелее раскрыть свою сексуальность",c:2,e:1,i:"🔥",s:["🔥","🔥"]},
+ {t:"Мечтаю о красивых «свиданиях с собой» без телефона и спешки",c:2,e:0,i:"🕯️",s:["🕯️","🌹"]},
+
+ {t:"Я хорошо себя знаю, но иногда слишком много анализирую вместо того, чтобы чувствовать",c:3,e:-1,i:"🔍",s:["💭","💗"]},
+ {t:"В голове периодически просыпается внутренний критик: «Могла бы лучше»",c:3,e:-1,i:"🗯️",s:["🗯️","🤍"]},
+ {t:"Люблю копаться в себе, хочу узнать свой тип интеллекта и реальные суперсилы",c:3,e:1,i:"🧠",s:["🧠","💪"]},
+ {t:"Иногда зависаю в мыслях перед новым шагом, хотя сил уже полно",c:3,e:-1,i:"⏳",s:["⏳","🚀"]},
+
+ {t:"Вроде всё неплохо, но хочется понять: чего я хочу на самом деле в новом году",c:4,e:0,i:"🧭",s:["🧭","🧭"]},
+ {t:"Хочется отделить свои истинные желания от навязанных извне",c:4,e:1,i:"🎈",s:["🎈","🦋"]},
+ {t:"Хочу добавить с января один приятный ритуал для себя, но в компании это делать веселее",c:4,e:1,i:"🌙",s:["🌙","🌙"]},
+ {t:"Не хватает тёплого круга девчонок, чтобы делиться инсайтами и поддерживать друг друга",c:4,e:0,i:"👯",s:["👯","👯"]},
+
+ {t:"Я классно умею поддерживать близких, но иногда забываю поставить себя на 1-е место",c:5,e:1,i:"🤗",s:["🤗","🤗"]},
+ {t:"Умею создавать уют вокруг, но в январе хочу побыть в роли той, о ком заботятся",c:5,e:0,i:"☕",s:["☕","☕"]},
+ {t:"Учусь мягко говорить «нет» лишнему, чтобы оставалось время на свои «хочу»",c:5,e:1,i:"🚫",s:["🚫","🌸"]},
+ {t:"Хочется бережного старта года — без гонки, дедлайнов и надрыва",c:5,e:0,i:"🐢",s:["🐢","🌷"]}
+];
+// порядок показа: категории перемешаны
+const ORDER = [8,0,17,12,22,5,14,3,19,10,1,23,6,15,9,20,2,13,18,7,11,21,4,16];
+
+/* ============================================================
+   АВАТАР
+   ============================================================ */
+const NS = "http://www.w3.org/2000/svg";
+const XS = [30,68,252,290], YS = [62,108,154,200,246,292,332];
+const SLOTS = YS.flatMap(y => XS.map(x => ({x,y})));
+
+function slotFor(idx){
+  if (TAGS[idx].s[0] === "👑") return {x:160,y:62,r:-6,bare:true};
+  const p = SLOTS[(idx*5) % SLOTS.length];
+  return {x:p.x, y:p.y, r:((idx*37)%21)-10};
+}
+function batterySVG(jan){
+  const lvl = jan ? 1 : .3, col = jan ? "#FFD93D" : "#FF6B8A";
+  return `<rect x="-14" y="-8" width="26" height="15" rx="3.5" fill="none" stroke="#3A2A4A" stroke-width="2"/>
+  <rect x="12" y="-3.5" width="3.5" height="6" rx="1" fill="#3A2A4A"/>
+  <rect x="-12" y="-6" width="${22*lvl}" height="11" rx="2" fill="${col}"/>
+  <text y="19" text-anchor="middle" font-size="9" font-weight="800" fill="#3A2A4A">${jan?"100%":"30%"}</text>`;
+}
+function fillSticker(g, idx, jan){
+  const d = TAGS[idx].s, bare = slotFor(idx).bare;
+  let inner = bare ? "" : `<circle r="21" fill="#fff" fill-opacity=".93"/>`;
+  if (d === "battery") inner += batterySVG(jan);
+  else inner += `<text text-anchor="middle" dy=".35em" font-size="${bare?40:25}">${d[jan?1:0]}</text>`;
+  g.innerHTML = inner;
+}
+
+function createAvatar(host, opts={}){
+  const withMeter = opts.meter !== false;
+  const uid = "av" + (createAvatar.n = (createAvatar.n||0) + 1);
+  host.innerHTML = `
+  <svg viewBox="0 0 320 360" role="img" aria-label="Аватар девушки">
+    <defs><clipPath id="${uid}c"><circle cx="160" cy="205" r="122"/></clipPath></defs>
+    <circle cx="160" cy="205" r="122" fill="#EBE3FF" opacity=".75"/>
+    <circle class="halo" cx="160" cy="205" r="122" fill="#FFE766" opacity="0" style="transition:opacity .7s"/>
+    <path d="M110 130 Q110 70 160 70 Q210 70 210 130 L214 182 Q214 194 202 194 L118 194 Q106 194 106 182 Z" fill="#6B4A5E"/>
+    <rect x="148" y="170" width="24" height="42" rx="10" fill="#F6C9B0"/>
+    <g clip-path="url(#${uid}c)">
+      <path d="M88 360 L88 262 Q88 214 160 206 Q232 214 232 262 L232 360 Z" fill="#FF8FBD"/>
+      <path d="M138 208 Q160 234 182 208" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+      <circle cx="160" cy="233" r="5.5" fill="#FFE766" stroke="#E22E7C" stroke-width="1.5"/>
+    </g>
+    <ellipse cx="160" cy="128" rx="39" ry="43" fill="#FFDCC8"/>
+    <path d="M119 120 Q121 79 160 79 Q199 79 201 120 Q182 98 160 100 Q138 98 119 120 Z" fill="#6B4A5E"/>
+    <circle cx="196" cy="100" r="7" fill="#FFE766" stroke="#E22E7C" stroke-width="2"/>
+    <circle cx="146" cy="131" r="4.2" fill="#3A2A4A"/><circle cx="174" cy="131" r="4.2" fill="#3A2A4A"/>
+    <circle cx="147.4" cy="129.6" r="1.4" fill="#fff"/><circle cx="175.4" cy="129.6" r="1.4" fill="#fff"/>
+    <ellipse cx="137" cy="145" rx="7" ry="4" fill="#FF8FBD" opacity=".55"/>
+    <ellipse cx="183" cy="145" rx="7" ry="4" fill="#FF8FBD" opacity=".55"/>
+    <path class="mouth" d="M148 151 Q160 159 172 151" fill="none" stroke="#3A2A4A" stroke-width="3" stroke-linecap="round" style="transition:d .6s"/>
+    <g class="stk" style="filter:drop-shadow(0 3px 4px rgba(60,30,80,.2))"></g>
+  </svg>` + (withMeter ? `
+  <div class="meter"><div class="lab">Баланс<br>энергии</div>
+    <div class="track"><div class="fill"></div></div><div class="val">50%</div></div>` : "");
+  const layer = host.querySelector(".stk"), mouth = host.querySelector(".mouth"),
+        halo = host.querySelector(".halo"), fill = host.querySelector(".fill"), val = host.querySelector(".val");
+  const nodes = new Map();
+
+  function energyOf(sel, jan){
+    if (jan) return 92;
+    const sum = sel.reduce((a,i)=>a+TAGS[i].e,0);
+    return Math.max(10, Math.min(96, 50 + 9*sum));
+  }
+  function update(sel, jan=false){
+    for (const [idx, g] of nodes) if (!sel.includes(idx)) { g.remove(); nodes.delete(idx); }
+    for (const idx of sel){
+      let g = nodes.get(idx);
+      if (!g){
+        const p = slotFor(idx);
+        g = document.createElementNS(NS,"g");
+        g.setAttribute("transform",`translate(${p.x} ${p.y}) rotate(${p.r})`);
+        const inner = document.createElementNS(NS,"g"); inner.setAttribute("class","pop");
+        g.appendChild(inner); layer.appendChild(g); nodes.set(idx,g);
+        fillSticker(inner, idx, jan); g._jan = jan;
+      } else if (g._jan !== jan){
+        fillSticker(g.firstChild, idx, jan); g._jan = jan;
+      }
+    }
+    const en = energyOf(sel, jan);
+    const a = 2 + (en/100)*15;
+    mouth.setAttribute("d", `M148 151 Q160 ${151+a} 172 151`);
+    halo.setAttribute("opacity", jan ? ".55" : "0");
+    if (fill){ fill.style.height = en + "%"; val.textContent = en + "%"; }
+  }
+  update([], false);
+  return {update};
+}
+
+/* ============================================================
+   ЛОГИКА
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const screens = {1:$("#s1"),2:$("#s2"),3:$("#s3")};
+let selected = [];          // порядок кликов
+let janOn = false;
+
+const heroAv = createAvatar($("#hero-avatar"));
+const playAv = createAvatar($("#play-avatar"));
+const resAv  = createAvatar($("#res-avatar"));
+
+function go(n){
+  Object.values(screens).forEach(s => s.classList.remove("active"));
+  screens[n].classList.add("active");
+  window.scrollTo({top:0});
+}
+
+// кнопки-теги
+const tagsBox = $("#tags");
+ORDER.forEach(idx => {
+  const d = TAGS[idx];
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "tag c" + (d.c % 3);
+  b.setAttribute("aria-pressed","false"); b.dataset.i = idx;
+  b.innerHTML = `<span class="ic">${d.i}</span><span>${d.t}</span>`;
+  b.addEventListener("click", () => toggle(idx, b));
+  tagsBox.appendChild(b);
+});
+
+function refresh(){
+  const n = selected.length;
+  $("#count").textContent = "выбрано: " + n;
+  const ready = n >= 3, btn = $("#to-result");
+  btn.setAttribute("aria-disabled", ready ? "false" : "true");
+  $("#hint").textContent = ready ? "Готово — можно открывать профиль 🎉" : `Выбери ещё ${3-n}, чтобы открыть профиль`;
+  playAv.update(selected, false);
+}
+function toggle(idx, el){
+  const k = selected.indexOf(idx);
+  if (k >= 0) selected.splice(k,1); else selected.push(idx);
+  el.setAttribute("aria-pressed", k < 0 ? "true" : "false");
+  refresh();
+}
+
+$("#start").addEventListener("click", () => go(2));
+$("#back1").addEventListener("click", () => go(1));
+$("#to-result").addEventListener("click", e => {
+  if (selected.length < 3){
+    const b = e.currentTarget; b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+    return;
+  }
+  showResult();
+});
+
+function pickCats(){
+  const cnt = CATS.map(()=>0), first = CATS.map(()=>Infinity);
+  selected.forEach((idx,order) => { const c = TAGS[idx].c; cnt[c]++; if (order < first[c]) first[c] = order; });
+  const ranked = CATS.map((_,c)=>c).filter(c=>cnt[c]>0)
+    .sort((a,b)=> cnt[b]-cnt[a] || first[a]-first[b]);
+  return {main:ranked[0], second:ranked[1]};
+}
+
+function showResult(){
+  janOn = false;
+  const {main, second} = pickCats(), C = CATS[main];
+  $("#r-badge").textContent = `${C.emoji} ${C.name}`;
+  $("#r-head").textContent = C.head;
+  $("#r-chips").innerHTML = C.chips.map(c=>`<span>${c}</span>`).join("");
+  $("#r-text").textContent = C.text;
+  $("#r-step").textContent = "🌱 " + C.step;
+  $("#r-second").textContent = second !== undefined ? `Вторая грань: ${CATS[second].emoji} ${CATS[second].name} — ${CATS[second].short}` : "";
+  $("#jan-note").textContent = "";
+  $("#shot").classList.remove("jan");
+  $("#jan-btn").textContent = "Перевести аватара в январский ресурс ✨";
+  resAv.update(selected, false);
+  go(3);
+}
+
+$("#jan-btn").addEventListener("click", () => {
+  janOn = !janOn;
+  resAv.update(selected, janOn);
+  $("#shot").classList.toggle("jan", janOn);
+  $("#jan-note").textContent = janOn ? "Так может выглядеть твой январь: больше тепла, опоры и места для себя ✨" : "";
+  $("#jan-btn").textContent = janOn ? "← Вернуть декабрьского аватара" : "Перевести аватара в январский ресурс ✨";
+  if (janOn) confetti();
+});
+
+$("#again").addEventListener("click", () => {
+  selected = [];
+  document.querySelectorAll(".tag").forEach(b => b.setAttribute("aria-pressed","false"));
+  refresh(); go(1);
+});
+
+function confetti(){
+  const cols = ["#FF9CC4","#FFE766","#CDBBFF","#E22E7C","#fff"];
+  for (let i=0;i<36;i++){
+    const p = document.createElement("div"); p.className = "confetti";
+    const s = 7 + Math.random()*8;
+    p.style.cssText = `left:${Math.random()*100}vw;width:${s}px;height:${s*1.4}px;background:${cols[i%cols.length]};` +
+      `animation-duration:${1.8+Math.random()*1.6}s;animation-delay:${Math.random()*.4}s`;
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(), 4200);
+  }
+}
+
+// кнопки записи
+CONFIG.contacts.forEach(c => {
+  const a = document.createElement("a");
+  a.className = "btn"; a.href = c.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = c.text;
+  $("#contacts").appendChild(a);
+});
+refresh();
+</script>
+</body>
+</html>
